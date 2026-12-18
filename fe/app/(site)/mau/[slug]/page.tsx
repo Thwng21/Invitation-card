@@ -81,6 +81,16 @@ async function Detail({ params }: { params: PageProps<"/mau/[slug]">["params"] }
             <StartDesignButton templateId={t.id} slug={t.slug} />
             <FavoriteButton templateId={t.id} initial={t.isFavorite} withLabel />
           </div>
+          {t.story ? (
+            <Link href={`/mau/${t.slug}/demo`} className="group mt-4 flex items-center gap-4 rounded-[2px] border border-line bg-card p-4 transition hover:border-ink">
+              <span className="grid size-11 shrink-0 place-items-center rounded-full bg-ink text-paper" aria-hidden>▶</span>
+              <span className="flex-1">
+                <span className="block font-medium">Xem thử thiệp online 3D</span>
+                <span className="text-sm text-muted">Mở phong bì, cuộn qua câu chuyện và không gian 3D như khách mời sẽ thấy</span>
+              </span>
+              <span className="text-muted transition group-hover:translate-x-1" aria-hidden>→</span>
+            </Link>
+          ) : null}
           <p className="mt-3 text-sm text-muted">Miễn phí cá nhân hoá và lưu bản nháp. Chỉ thanh toán khi in hoặc gửi.</p>
 
           {physical ? <PrintDetails product={physical} /> : null}

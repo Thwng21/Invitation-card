@@ -35,4 +35,14 @@ describe('template library', () => {
     const prints = TEMPLATE_LIBRARY.map(fingerprint);
     expect(new Set(prints).size).toBe(prints.length);
   });
+
+  it('gives every online template its own 3D world', () => {
+    const worlds = TEMPLATE_LIBRARY.filter((t) => t.story).map((spec) => {
+      const { experience } = compileTemplate(spec, outline);
+      expect(experience?.ambient, spec.code).toBeDefined();
+      const a = experience!.ambient!;
+      return JSON.stringify([a.motif, a.flower, a.particles, a.sky, a.ribbonColor, a.palette]);
+    });
+    expect(new Set(worlds).size).toBe(worlds.length);
+  });
 });

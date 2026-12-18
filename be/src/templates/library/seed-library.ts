@@ -4,6 +4,7 @@ import { experienceSchema } from '../domain/experience.schema.js';
 import { storyDocumentSchema } from '../domain/story-document.schema.js';
 import { formatZodIssues } from '../domain/common.schema.js';
 import { buildStory } from './story.js';
+import { AMBIENT, defaultEnvelope } from './ambient.js';
 import { COLLECTION_LIBRARY, TEMPLATE_LIBRARY, type TemplateSpec } from './templates.js';
 
 /** Volume discounts applied to the per-card print price. */
@@ -28,8 +29,12 @@ export function compileTemplate(spec: TemplateSpec, outline: string[]) {
   }
 
   let experience = null;
-  if (spec.experience) {
-    const e = experienceSchema.safeParse(spec.experience);
+  // Every online (story) template gets a 3D world; templates without a
+  // hand-tuned envelope get one derived from their own palette.
+  const ambient = AMBIENT[spec.code];
+  const base = spec.experience ?? (story || ambient ? defaultEnvelope(design.tokens.colors) : undefined);
+  if (base) {
+    const e = experienceSchema.safeParse({ ...base, ...(ambient ? { ambient } : {}) });
     if (!e.success) throw new Error(`${spec.code} experience: ${JSON.stringify(formatZodIssues(e.error))}`);
     experience = e.data;
   }

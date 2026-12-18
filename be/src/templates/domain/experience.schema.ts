@@ -75,6 +75,29 @@ export const experienceSchema = z.object({
       idleMotion: z.boolean().default(true),
     })
     .default({ open: 'tap', idleMotion: true }),
+  /**
+   * Procedural 3D world behind the scrolling invitation: real-time ornaments
+   * (satin ribbons, sculpted flowers, lanterns …) that drift with scroll, plus
+   * a particle layer. Every value is generated in WebGL — no image sprites —
+   * so each template can have its own motif, colours and motion.
+   */
+  ambient: z
+    .object({
+      motif: z.enum(['satin-ribbon', 'floral', 'lanterns', 'balloons', 'starlight', 'winter', 'confetti', 'minimal']),
+      flower: z.enum(['none', 'calla', 'rose', 'peony', 'lotus', 'blossom']).default('none'),
+      flowerColor: hex.default('#f4efe2'),
+      flowerAccent: hex.default('#e8c65a'),
+      stemColor: hex.default('#6e8a3a'),
+      ribbonColor: hex.optional(),
+      /** Extra hues for lanterns, balloons, confetti. */
+      palette: z.array(hex).max(6).default([]),
+      particles: z.enum(['none', 'petals', 'confetti', 'snow', 'sparkles', 'fireflies']).default('petals'),
+      particleColors: z.array(hex).max(5).default(['#ffffff']),
+      density: z.number().min(0).max(1).default(0.5),
+      /** Page background: top and bottom of a soft vertical gradient. */
+      sky: z.tuple([hex, hex]).default(['#fbfaf6', '#eef0e4']),
+    })
+    .optional(),
   /** Used when WebGL is unavailable, the device is low-powered or reduced motion is on. */
   fallback: z.enum(['video', 'image-sequence', 'static-image', 'css-3d']).default('css-3d'),
   fallbackAssetId: assetIdSchema.optional(),

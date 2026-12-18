@@ -1,6 +1,6 @@
 "use client";
 
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer, PerformanceMonitor } from "@react-three/drei";
 import { useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import * as THREE from "three";
@@ -76,10 +76,24 @@ export function EnvelopeScene({ progress, look, className, label = "Phong bì th
         <Lightformer form="rect" intensity={0.8} position={[-4, 1, 2]} scale={[3, 3, 1]} color="#e9e2ff" />
         <Lightformer form="ring" intensity={1.4} position={[0, 4, -2]} scale={2} color="#ffffff" />
       </Environment>
+      <FitCamera />
       <Envelope progress={progress} look={look} />
       <ContactShadows position={[0, -1.45, 0]} opacity={0.35} scale={6} blur={2.6} far={3} color="#3a2a1a" />
     </Canvas>
   );
+}
+
+/** Pulls the camera back on narrow (portrait phone) screens so the envelope fits. */
+function FitCamera() {
+  const { camera, size } = useThree();
+  useEffect(() => {
+    const cam = camera as THREE.PerspectiveCamera;
+    const aspect = size.width / Math.max(1, size.height);
+    const half = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
+    cam.position.z = Math.max(5.4, 0.8 / (half * aspect));
+    cam.updateProjectionMatrix();
+  }, [camera, size.width, size.height]);
+  return null;
 }
 
 function Envelope({ progress, look }: { progress: MutableRefObject<number>; look: EnvelopeLook }) {
