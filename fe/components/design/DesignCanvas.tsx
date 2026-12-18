@@ -43,6 +43,8 @@ export const DesignCanvas = forwardRef<HTMLDivElement, DesignCanvasProps>(functi
   const totalW = canvas.width + bleed * 2;
   const totalH = canvas.height + bleed * 2;
   const hidden = new Set(hiddenLayerIds);
+  // Unset placeholders fall back to the field's sample value ("Quý khách").
+  const allVars = { ...Object.fromEntries((doc.fields ?? []).filter((f) => f.defaultValue != null).map((f) => [f.key, f.defaultValue!])), ...vars };
 
   return (
     <div
@@ -61,7 +63,7 @@ export const DesignCanvas = forwardRef<HTMLDivElement, DesignCanvasProps>(functi
       <div style={{ position: "absolute", left: `${(bleed / totalW) * 100}%`, top: `${(bleed / totalH) * 100}%`, width: `${(canvas.width / totalW) * 100}%`, height: `${(canvas.height / totalH) * 100}%` }}>
         {page.layers.map((layer) =>
           layer.visible && layer.type !== "group" && !hidden.has(layer.id) ? (
-            <LayerView key={layer.id} layer={layer} doc={doc} page={page} assets={assets} vars={vars} totalW={totalW} showPlaceholders={showPlaceholders} />
+            <LayerView key={layer.id} layer={layer} doc={doc} page={page} assets={assets} vars={allVars} totalW={totalW} showPlaceholders={showPlaceholders} />
           ) : null,
         )}
         {overlay}
@@ -294,8 +296,8 @@ const FOIL: Record<string, string[] | undefined> = {
 };
 
 function firstColor(t: DesignTokens) {
-  return Object.values(t.colors)[1] ?? Object.values(t.colors)[0] ?? "#1d1a16";
+  return t.colors.ink ?? Object.values(t.colors)[0] ?? "#1d1a16";
 }
 function secondColor(t: DesignTokens) {
-  return Object.values(t.colors)[2] ?? firstColor(t);
+  return t.colors.accent ?? firstColor(t);
 }

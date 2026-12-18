@@ -10,6 +10,7 @@
 import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient, PrintOptionKind, PaymentProvider } from '../src/generated/prisma/client.js';
+import { seedTemplateLibrary } from '../src/templates/library/seed-library.js';
 
 const url = process.env['DIRECT_URL'] ?? process.env['DATABASE_URL'];
 if (!url) throw new Error('DIRECT_URL or DATABASE_URL must be set');
@@ -168,6 +169,9 @@ async function main() {
   }
 
   console.log(`Seeded ${categories.length} categories, ${printOptions.length} print options, ${paymentProviders.length} payment providers.`);
+
+  const library = await seedTemplateLibrary(prisma);
+  console.log(`Template library: ${library.total} templates (${library.created} new, ${library.versioned} new versions), ${library.collections} collections.`);
 }
 
 main()

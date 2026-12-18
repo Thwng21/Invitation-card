@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { TemplateCard } from "@/lib/api/types";
 import { formatVnd } from "@/lib/site";
+import { styleLabel } from "@/lib/catalog-labels";
 import { DesignCanvas } from "@/components/design/DesignCanvas";
 import { FavoriteButton } from "./FavoriteButton";
 
@@ -17,7 +18,7 @@ const FORMAT_LABEL: [keyof TemplateCard["formats"], string][] = [
  */
 export function TemplateCardView({ t, priority = false, size = "md" }: { t: TemplateCard; priority?: boolean; size?: "md" | "lg" }) {
   const palette = t.preview?.tokens.colors ?? {};
-  const backdrop = Object.values(palette)[0] ?? "#ede5d6";
+  const backdrop = palette.paper ?? "#ede5d6";
   return (
     <article className="group relative">
       <Link href={`/mau/${t.slug}`} className="block" aria-label={`${t.name} — ${t.category.name}`}>
@@ -40,7 +41,7 @@ export function TemplateCardView({ t, priority = false, size = "md" }: { t: Temp
         <div className="mt-4 flex items-start justify-between gap-4">
           <div>
             <h3 className="font-display text-xl leading-tight">{t.name}</h3>
-            <p className="mt-1 text-[0.8125rem] text-muted">{t.category.name}{t.styleTags[0] ? ` · ${t.styleTags[0]}` : ""}</p>
+            <p className="mt-1 text-[0.8125rem] text-muted">{t.category.name}{t.styleTags[0] ? ` · ${styleLabel(t.styleTags[0])}` : ""}</p>
           </div>
           <p className="shrink-0 pt-1 text-[0.8125rem] text-ink-soft">{t.priceFrom != null ? <>từ {formatVnd(t.priceFrom)}</> : null}</p>
         </div>

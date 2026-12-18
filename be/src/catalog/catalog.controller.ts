@@ -36,6 +36,12 @@ export class CatalogController {
     return this.catalog.listFavorites(user.id);
   }
 
+  /** Ids only: lets cached public pages mark hearts for the signed-in visitor. */
+  @Get('favorites/ids')
+  async favoriteIds(@CurrentUser() user: AuthUser) {
+    return this.catalog.allFavoriteIds(user.id);
+  }
+
   @Post('favorites/:templateId')
   @HttpCode(200)
   addFavorite(@CurrentUser() user: AuthUser, @Param('templateId', { schema: idParam }) templateId: string) {

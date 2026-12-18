@@ -4,6 +4,15 @@ import { ApiError } from "./errors";
 
 let refreshing: Promise<boolean> | null = null;
 
+/**
+ * Whether the visitor has a session. The auth cookies are httpOnly; the API
+ * also sets a readable `tm_s=1` hint so the browser can skip calls that would
+ * only answer 401 for anonymous visitors. Never used for authorisation.
+ */
+export function hasSession(): boolean {
+  return typeof document !== "undefined" && /(?:^|;\s*)tm_s=1/.test(document.cookie);
+}
+
 /** One refresh at a time, shared by concurrent 401s. */
 function refreshSession(): Promise<boolean> {
   refreshing ??= fetch("/api/auth/refresh", { method: "POST", credentials: "same-origin" })

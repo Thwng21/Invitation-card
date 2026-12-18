@@ -3,6 +3,7 @@ import { AuthGuard } from './auth/auth.guard.js';
 import { TokensService } from './auth/tokens.service.js';
 import { APP_CONFIG, loadConfig } from './config/env.js';
 import { Mailer } from './mail/mailer.js';
+import { NotificationsService } from './notify/notifications.service.js';
 import { PrismaService } from './prisma/prisma.service.js';
 import { StorageService } from './storage/storage.service.js';
 
@@ -20,7 +21,8 @@ import { StorageService } from './storage/storage.service.js';
     AuthGuard,
     Mailer,
     StorageService,
+    NotificationsService,
   ],
-  exports: [APP_CONFIG, PrismaService, TokensService, AuthGuard, Mailer, StorageService],
+  exports: [APP_CONFIG, PrismaService, TokensService, AuthGuard, Mailer, StorageService, NotificationsService],
 })
 export class CoreModule {}

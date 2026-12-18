@@ -25,7 +25,7 @@ export function SiteHeader() {
           <Suspense fallback={<HeaderAccountFallback />}>
             <HeaderAccount />
           </Suspense>
-          <MobileMenu />
+          <Suspense fallback={null}><MobileMenu /></Suspense>
         </div>
       </div>
     </HeaderShell>

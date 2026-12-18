@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { Be_Vietnam_Pro, Cormorant_Garamond, Fraunces } from "next/font/google";
 import { SITE } from "@/lib/site";
 import { SmoothScroll } from "@/components/ui/SmoothScroll";
@@ -42,7 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="vi" className={`${fraunces.variable} ${beVietnam.variable} ${cormorant.variable} antialiased`}>
       <body className="min-h-dvh bg-paper text-ink">
-        <SmoothScroll />
+        <Suspense fallback={null}><SmoothScroll /></Suspense>
         {children}
       </body>
     </html>

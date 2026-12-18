@@ -7,6 +7,8 @@ import type { AuthUser } from '../core/auth/auth.decorators.js';
 
 type ClientInfo = { userAgent?: string; ip?: string };
 
+export const SESSION_HINT_COOKIE = 'tm_s';
+
 /**
  * Refresh-token sessions with rotation and reuse detection: every refresh
  * replaces the session; presenting an already-rotated token means it leaked,
@@ -102,11 +104,14 @@ export class SessionsService {
     const base = { httpOnly: true, secure: this.config.isProd, sameSite: 'lax' as const, path: '/' };
     res.cookie(ACCESS_COOKIE, access, { ...base, maxAge: this.tokens.accessTtlSeconds * 1000 });
     res.cookie(REFRESH_COOKIE, refresh, { ...base, maxAge: this.config.REFRESH_TOKEN_TTL_DAYS * 86400_000 });
+    // Readable hint only ("a session probably exists"); carries no credential.
+    res.cookie(SESSION_HINT_COOKIE, '1', { ...base, httpOnly: false, maxAge: this.config.REFRESH_TOKEN_TTL_DAYS * 86400_000 });
   }
 
   clearCookies(res: Response) {
     const base = { httpOnly: true, secure: this.config.isProd, sameSite: 'lax' as const, path: '/' };
     res.clearCookie(ACCESS_COOKIE, base);
     res.clearCookie(REFRESH_COOKIE, base);
+    res.clearCookie(SESSION_HINT_COOKIE, { ...base, httpOnly: false });
   }
 }

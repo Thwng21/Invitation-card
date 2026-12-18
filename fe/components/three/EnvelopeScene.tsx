@@ -11,8 +11,34 @@ export type EnvelopeLook = {
   liner: { base: string; line: string; accent: string };
   seal: string;
   cardPaper: string;
-  card: CardFaceSpec;
+  /** Drawn card face, used when no rendered artwork is given (homepage hero). */
+  card?: CardFaceSpec;
+  /** Rendered artwork of a real design (PNG data URL), used as the card face. */
+  cardImage?: string;
+  /** Card width / height; defaults to A6 portrait. */
+  cardAspect?: number;
 };
+
+function cardSize(aspect = 105 / 148): [number, number] {
+  if (aspect >= 1) return [CARD_W, CARD_W / aspect];
+  const h = Math.min(CARD_H, 1.08 / aspect);
+  return [h * aspect, h];
+}
+
+function imageTexture(src: string): Promise<THREE.Texture> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const t = new THREE.Texture(img);
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = 8;
+      t.needsUpdate = true;
+      resolve(t);
+    };
+    img.onerror = reject;
+    img.src = src;
+  });
+}
 
 const CARD_W = 1.05, CARD_H = 1.48, CARD_T = 0.012;
 const ENV_W = 1.16, ENV_H = 1.6;
@@ -27,7 +53,7 @@ const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
  * opens the flap (0–0.45) then draws the card out (0.4–1). The pointer adds a
  * gentle, damped parallax tilt.
  */
-export function EnvelopeScene({ progress, look, className }: { progress: MutableRefObject<number>; look: EnvelopeLook; className?: string }) {
+export function EnvelopeScene({ progress, look, className, label = "Phong bì thiệp mời 3D — cuộn trang để mở" }: { progress: MutableRefObject<number>; look: EnvelopeLook; className?: string; label?: string }) {
   const [dpr, setDpr] = useState(1.6);
   return (
     <Canvas
@@ -35,8 +61,8 @@ export function EnvelopeScene({ progress, look, className }: { progress: Mutable
       shadows
       dpr={[1, dpr]}
       camera={{ position: [0, 0.25, 5.4], fov: 30 }}
-      gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-      aria-label="Phong bì thiệp mời 3D — cuộn trang để mở"
+      gl={{ antialias: true, alpha: true, powerPreference: "high-performance", preserveDrawingBuffer: false }}
+      aria-label={label}
       role="img"
     >
       <PerformanceMonitor onDecline={() => setDpr(1)} onIncline={() => setDpr(1.6)} />
@@ -62,18 +88,20 @@ function Envelope({ progress, look }: { progress: MutableRefObject<number>; look
   const card = useRef<THREE.Group>(null);
   const envelopeBody = useRef<THREE.Group>(null);
   const pointer = useRef({ x: 0, y: 0 });
-  const [face, setFace] = useState<THREE.CanvasTexture | null>(null);
+  const [face, setFace] = useState<THREE.Texture | null>(null);
+  const [cw, ch] = cardSize(look.cardAspect);
 
   const grain = useMemo(() => paperGrainTexture(512, 3), []);
   const liner = useMemo(() => linerTexture(look.liner), [look.liner]);
 
   useEffect(() => {
     let alive = true;
-    cardFaceTexture(look.card).then((t) => alive && setFace(t));
+    const load = look.cardImage ? imageTexture(look.cardImage) : look.card ? cardFaceTexture(look.card) : null;
+    load?.then((t) => alive && setFace(t)).catch(() => undefined);
     return () => {
       alive = false;
     };
-  }, [look.card]);
+  }, [look.card, look.cardImage]);
 
   useEffect(() => {
     const onMove = (e: PointerEvent) => {
@@ -148,7 +176,7 @@ function Envelope({ progress, look }: { progress: MutableRefObject<number>; look
         {/* card */}
         <group ref={card} position={[0, 0, CARD_T]}>
           <mesh castShadow receiveShadow material={[cardEdge, cardEdge, cardEdge, cardEdge, cardFront, cardEdge]}>
-            <boxGeometry args={[CARD_W, CARD_H, CARD_T]} />
+            <boxGeometry args={[cw, ch, CARD_T]} />
           </mesh>
         </group>
 

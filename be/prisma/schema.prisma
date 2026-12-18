@@ -825,6 +825,8 @@ model Design {
   title             String
   status            DesignStatus @default(DRAFT)
   document          Json
+  /// StoryDocument for the online storytelling page (shares the card's fields).
+  story             Json?
   experience        Json? // Experience3D overrides (envelope colour, seal …)
   /// Monotonic counter for optimistic concurrency: a save must send the
   /// revision it was based on; a stale tab gets 409 instead of clobbering.
@@ -854,6 +856,7 @@ model DesignRevision {
   designId   String
   revision   Int
   document   Json
+  story      Json?
   experience Json?
   isAutosave Boolean  @default(true)
   label      String?

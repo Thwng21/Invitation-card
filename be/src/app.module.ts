@@ -5,7 +5,10 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AuthModule } from './auth/auth.module.js';
 import { CatalogModule } from './catalog/catalog.module.js';
+import { DesignsModule } from './designs/designs.module.js';
 import { CmsModule } from './cms/cms.module.js';
+import { CommerceModule } from './commerce/commerce.module.js';
+import { InvitationsModule } from './invitations/invitations.module.js';
 import { AuthGuard } from './core/auth/auth.guard.js';
 import { CoreModule } from './core/core.module.js';
 import { HealthController } from './health/health.controller.js';
@@ -25,7 +28,10 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     CoreModule,
     AuthModule,
     CatalogModule,
+    DesignsModule,
     CmsModule,
+    CommerceModule,
+    InvitationsModule,
   ],
   controllers: [HealthController],
   providers: [

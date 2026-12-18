@@ -138,6 +138,11 @@ export class CatalogService {
     return rows.map((r) => toTemplateCard(r.template, ids));
   }
 
+  async allFavoriteIds(userId: string): Promise<string[]> {
+    const rows = await this.db.favorite.findMany({ where: { userId }, select: { templateId: true } });
+    return rows.map((r) => r.templateId);
+  }
+
   async addFavorite(userId: string, templateId: string) {
     const exists = await this.db.template.count({ where: { id: templateId, status: 'PUBLISHED' } });
     if (!exists) throw new NotFoundException('Không tìm thấy mẫu thiệp');
