@@ -1,0 +1,21 @@
+# Dependencies & builds
+node_modules/
+.next/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Secrets — never commit (templates: be/.env.example, fe/.env.example)
+.env
+.env.*
+!.env.example
+
+# Generated
+be/src/generated/
+be/uploads/
+
+# Local logs & OS files
+*.log
+.dev-*.log
+.DS_Store
+Thumbs.db

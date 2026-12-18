@@ -1,0 +1,135 @@
+@import "tailwindcss";
+
+/* ───────────────────────────────────────────────────────────────────────────
+   Design system — "Atelier"
+   Warm paper, deep ink, one oxblood accent, gold reserved for foil moments.
+   Typography: Fraunces (display, optical sizes), Be Vietnam Pro (text),
+   Cormorant Garamond italic (editorial asides). All support Vietnamese.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+@theme {
+  --color-paper: #f6f1e7;
+  --color-paper-deep: #ede5d6;
+  --color-card: #fffdf8;
+  --color-ink: #1d1a16;
+  --color-ink-soft: #3a342c;
+  --color-muted: #8c7b6b;
+  --color-line: #e3d8c5;
+  --color-oxblood: #7a1f2b;
+  --color-oxblood-deep: #5c1520;
+  --color-gold: #b08d57;
+  --color-gold-soft: #d8c39b;
+  --color-sage: #6f7d68;
+  --color-night: #14110e;
+
+  --font-display: var(--font-fraunces), "Times New Roman", serif;
+  --font-sans: var(--font-be-vietnam), system-ui, sans-serif;
+  --font-serif: var(--font-cormorant), Georgia, serif;
+
+  --text-display: clamp(3.2rem, 8.5vw, 8.75rem);
+  --text-display--line-height: 0.92;
+  --text-title: clamp(2.2rem, 4.6vw, 4.25rem);
+  --text-title--line-height: 1.02;
+
+  --tracking-eyebrow: 0.28em;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+
+  --shadow-paper: 0 1px 1px rgb(29 26 22 / 0.04), 0 8px 24px -12px rgb(29 26 22 / 0.18), 0 32px 64px -32px rgb(29 26 22 / 0.28);
+  --shadow-lift: 0 2px 2px rgb(29 26 22 / 0.05), 0 24px 48px -16px rgb(29 26 22 / 0.3);
+
+  --animate-marquee: marquee 48s linear infinite;
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  html.lenis, html.lenis body { height: auto; }
+  .lenis.lenis-smooth { scroll-behavior: auto !important; }
+  .lenis.lenis-stopped { overflow: hidden; }
+
+  body {
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+  }
+
+  ::selection { background: var(--color-oxblood); color: var(--color-paper); }
+
+  :focus-visible {
+    outline: 2px solid var(--color-oxblood);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    font-variation-settings: "opsz" 144, "SOFT" 40;
+    font-weight: 380;
+    letter-spacing: -0.02em;
+  }
+}
+
+@layer components {
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  /* Subtle paper grain for large surfaces */
+  .grain { position: relative; isolation: isolate; }
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.35;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .3 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .hairline { border-color: var(--color-line); }
+
+  .link-underline {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 0.5s var(--ease-out-expo);
+  }
+  .link-underline:hover, .link-underline:focus-visible { background-size: 100% 1px; }
+
+  .field {
+    width: 100%;
+    border: 1px solid var(--color-line);
+    background: var(--color-card);
+    border-radius: 2px;
+    padding: 0.7rem 0.9rem;
+    font-size: 0.9375rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .field:focus { outline: none; border-color: var(--color-ink); box-shadow: 0 0 0 3px rgb(122 31 43 / 0.12); }
+  .field[aria-invalid="true"] { border-color: var(--color-oxblood); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
