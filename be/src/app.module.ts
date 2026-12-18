@@ -3,6 +3,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { createObserveModule } from '@nestjs/observe';
 import { ScheduleModule } from '@nestjs/schedule';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { AuthModule } from './auth/auth.module.js';
 import { CatalogModule } from './catalog/catalog.module.js';
 import { CmsModule } from './cms/cms.module.js';
 import { AuthGuard } from './core/auth/auth.guard.js';
@@ -22,6 +23,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     ThrottlerModule.forRoot([{ name: 'default', ttl: 60_000, limit: 300 }]),
     ScheduleModule.forRoot(),
     CoreModule,
+    AuthModule,
     CatalogModule,
     CmsModule,
   ],

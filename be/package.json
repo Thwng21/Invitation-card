@@ -24,7 +24,8 @@
     "db:migrate": "prisma migrate deploy",
     "db:seed": "prisma db seed",
     "db:generate": "prisma generate",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "user:promote": "tsx scripts/promote-user.ts"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",
